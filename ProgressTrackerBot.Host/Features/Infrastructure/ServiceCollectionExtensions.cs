@@ -1,5 +1,6 @@
 using ProgressTrackerBot.Host.Features.AddTrack.Infrastructure;
 using ProgressTrackerBot.Host.Features.EditTrack.Infrastructure;
+using ProgressTrackerBot.Host.Features.GetRandomImage.Infrastructure;
 using ProgressTrackerBot.Host.Features.Menu.Infrastructure;
 using ProgressTrackerBot.Host.Features.Start.Infrastructure;
 using ProgressTrackerBot.Host.Features.TracksList.Infrastructure;
@@ -15,5 +16,6 @@ internal static class ServiceCollectionExtensions
         services.AddAddTrackFeature(configuration);
         services.AddEditTrackFeature(configuration);
         services.AddTracksListFeature(configuration);
+        services.AddGetRandomImage(configuration);
     }
 }
