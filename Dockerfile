@@ -32,6 +32,7 @@ RUN apt-get update \
       libgssapi-krb5-2 \
       libfontconfig1 \
       libfreetype6 \
+      fonts-liberation \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

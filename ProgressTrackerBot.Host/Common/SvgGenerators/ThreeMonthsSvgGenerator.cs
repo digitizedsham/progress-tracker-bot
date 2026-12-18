@@ -7,7 +7,7 @@ namespace ProgressTrackerBot.Host.Common.SvgGenerators;
 internal class ThreeMonthsSvgGenerator : IThreeMonthsSvgGenerator
 {
     /// <summary> Ширина svg. </summary>
-    private const int Width = 800;
+    private const int Width = 700;
 
     /// <summary> Высота svg. </summary>
     private const int Height = 400;
@@ -26,6 +26,9 @@ internal class ThreeMonthsSvgGenerator : IThreeMonthsSvgGenerator
                         </text>
                         <!-- Группа с месяцами -->
                             {MonthsGroup(processingDayDate, previousMonth, currentMonth, nextMonth)}
+                        <text {SvgConstants.LinkConstants.LinkParams}>
+                            t.me/progtrack_bot
+                        </text>
                         </svg>";
         return result;
     }

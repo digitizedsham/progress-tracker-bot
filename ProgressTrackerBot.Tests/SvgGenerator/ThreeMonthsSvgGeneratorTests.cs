@@ -11,7 +11,7 @@ namespace ProgressTrackerBot.Tests.SvgGenerator;
 public class ThreeMonthsSvgGeneratorTests(ITestOutputHelper testOutputHelper)
 {
     [Theory(Skip = "Для экспериментов с генерацией svg.")]
-    [InlineData("", 2024, 5)]
+    [InlineData("Обычное название", 2024, 5)]
     public void GenerateExampleOfThreeMonthsSvg(string trackName, int year, int month)
     {
         var threeMonthsSvgGenerator = new ThreeMonthsSvgGenerator();

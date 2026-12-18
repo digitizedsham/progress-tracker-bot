@@ -1,9 +1,9 @@
-using ProgressTrackerBot.Host.Features.AddTrack.Infrastructure;
-using ProgressTrackerBot.Host.Features.EditTrack.Infrastructure;
 using ProgressTrackerBot.Host.Features.GetRandomImage.Infrastructure;
-using ProgressTrackerBot.Host.Features.Menu.Infrastructure;
-using ProgressTrackerBot.Host.Features.Start.Infrastructure;
-using ProgressTrackerBot.Host.Features.TracksList.Infrastructure;
+using ProgressTrackerBot.Host.Features.MainMenu.Menu.Infrastructure;
+using ProgressTrackerBot.Host.Features.MainMenu.Start.Infrastructure;
+using ProgressTrackerBot.Host.Features.Tracks.AddTrack.Infrastructure;
+using ProgressTrackerBot.Host.Features.Tracks.EditTrack.Infrastructure;
+using ProgressTrackerBot.Host.Features.Tracks.TracksList.Infrastructure;
 
 namespace ProgressTrackerBot.Host.Features.Infrastructure;
 

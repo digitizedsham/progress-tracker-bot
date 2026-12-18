@@ -65,7 +65,7 @@ internal static class SvgConstants
         /// Настройки отображения заголовка.
         /// </summary>
         public const string HeaderParams =
-            "x=\"50%\" y=\"10%\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#FAFAFA\" font-size=\"30\" font-weight=\"bold\" font-family=\"Arial\"";
+            "x=\"50%\" y=\"10%\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#FAFAFA\" font-size=\"30\" font-weight=\"bold\" font-family=\"Liberation Sans\"";
     }
 
     /// <summary>
@@ -87,7 +87,7 @@ internal static class SvgConstants
         /// <summary>
         /// Стили для подписей.
         /// </summary>
-        public const string LabelClass = ".label { fill: #d2d2d2; font-family: Arial, sans-serif; font-size: 25px; }";
+        public const string LabelClass = ".label { fill: #d2d2d2; font-family: Liberation Sans; font-size: 25px; }";
 
         /// <summary>
         /// Смещение блока с подписями дней недели по оси Y.
@@ -124,6 +124,18 @@ internal static class SvgConstants
         /// <summary>
         /// Смещение общей группы по оси Y.
         /// </summary>
-        public const int CommonGroupYTranslate = 70;
+        public const int CommonGroupYTranslate = 50;
+    }
+
+    /// <summary>
+    /// Константы ссылки на бота.
+    /// </summary>
+    public static class LinkConstants
+    {
+        /// <summary>
+        /// Настройки отображения заголовка.
+        /// </summary>
+        public const string LinkParams =
+            "x=\"595\" y=\"375\" fill=\"#464664\" font-size=\"19\" text-anchor=\"middle\" dominant-baseline=\"central\" font-weight=\"bold\" font-family=\"Liberation Sans\"";
     }
 }
