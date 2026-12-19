@@ -1,10 +1,10 @@
 using Dapper;
-using ProgressTrackerBot.Host.Common.DbConnectionFactory;
+using Npgsql;
 using ProgressTrackerBot.Host.Features.MainMenu.Start.Data.Models;
 
 namespace ProgressTrackerBot.Host.Features.MainMenu.Start.Data;
 
-internal sealed class RegisterUserRepository(IDbConnectionFactory dbConnectionFactory) : IRegisterUserRepository
+internal sealed class RegisterUserRepository(NpgsqlDataSource dataSource) : IRegisterUserRepository
 {
     public async Task AddOrUpdate(AddUserModel model)
     {
@@ -22,7 +22,7 @@ internal sealed class RegisterUserRepository(IDbConnectionFactory dbConnectionFa
                                username = EXCLUDED.username
                            ";
 
-        await using var connection = dbConnectionFactory.Create();
+        await using var connection = await dataSource.OpenConnectionAsync();
 
         await connection.ExecuteAsync(sql, model);
     }

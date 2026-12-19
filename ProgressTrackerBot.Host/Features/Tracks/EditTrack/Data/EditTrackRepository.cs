@@ -1,11 +1,11 @@
 using Dapper;
-using ProgressTrackerBot.Host.Common.DbConnectionFactory;
+using Npgsql;
 using ProgressTrackerBot.Host.Entities.Tracks;
 using ProgressTrackerBot.Host.Features.Tracks.EditTrack.Data.Models;
 
 namespace ProgressTrackerBot.Host.Features.Tracks.EditTrack.Data;
 
-internal class EditTrackRepository(IDbConnectionFactory dbConnectionFactory) : IEditTrackRepository
+internal class EditTrackRepository(NpgsqlDataSource dataSource) : IEditTrackRepository
 {
     public async Task<Track?> EditTrackSettings(EditTrackSettingsModel model)
     {
@@ -25,7 +25,7 @@ internal class EditTrackRepository(IDbConnectionFactory dbConnectionFactory) : I
                            reminder_hour AS {nameof(Track.ReminderHour)};
                            ";
 
-        await using var connection = dbConnectionFactory.Create();
+        await using var connection = await dataSource.OpenConnectionAsync();
 
         return await connection.QuerySingleOrDefaultAsync<Track>(sql, model);
     }
@@ -44,7 +44,7 @@ internal class EditTrackRepository(IDbConnectionFactory dbConnectionFactory) : I
                            WHERE id = @TrackId;
                            ";
 
-        await using var connection = dbConnectionFactory.Create();
+        await using var connection = await dataSource.OpenConnectionAsync();
 
         return await connection.QuerySingleOrDefaultAsync<Track>(
             sql,

@@ -1,4 +1,4 @@
-namespace ProgressTrackerBot.Host.Notifications.Data;
+namespace ProgressTrackerBot.Host.Features.Notifications.Data;
 
 internal interface INotificationsCleanerRepository
 {

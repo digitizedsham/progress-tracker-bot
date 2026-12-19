@@ -1,9 +1,9 @@
 using Dapper;
-using ProgressTrackerBot.Host.Common.DbConnectionFactory;
+using Npgsql;
 
-namespace ProgressTrackerBot.Host.Notifications.Data;
+namespace ProgressTrackerBot.Host.Features.Notifications.Data;
 
-internal class NotificationsCleanerRepository(IDbConnectionFactory dbConnectionFactory) : INotificationsCleanerRepository
+internal class NotificationsCleanerRepository(NpgsqlDataSource dataSource) : INotificationsCleanerRepository
 {
     public async Task<int> RemoveOutdatedNotifications(DateTime boundaryDate, int limit = 100)
     {
@@ -20,7 +20,7 @@ internal class NotificationsCleanerRepository(IDbConnectionFactory dbConnectionF
                            WHERE n.id = batch.id;
                            ";
 
-        await using var connection = dbConnectionFactory.Create();
+        await using var connection = await dataSource.OpenConnectionAsync();
 
         return await connection.ExecuteAsync(sql, new
         {

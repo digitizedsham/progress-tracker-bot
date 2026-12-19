@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using ProgressTrackerBot.Host.Common;
-using ProgressTrackerBot.Host.Notifications.Data;
+using ProgressTrackerBot.Host.Features.Notifications.Data;
 
-namespace ProgressTrackerBot.Host.Notifications;
+namespace ProgressTrackerBot.Host.Features.Notifications.BackgroundWorkers;
 
 internal class NotificationsScheduler(
     INotificationsSchedulerRepository notificationsSchedulerRepository,
@@ -15,11 +15,13 @@ internal class NotificationsScheduler(
             try
             {
                 var stopwatch = Stopwatch.StartNew();
-                
+
                 await ScheduleTracks();
-                
+
                 stopwatch.Stop();
-                logger.LogInformation("Планировщик отработал за {ElapsedMilliseconds} миллисекунд.",
+
+                logger.LogInformation(
+                    "Планировщик отработал за {ElapsedMilliseconds} миллисекунд.",
                     stopwatch.ElapsedMilliseconds);
             }
             catch (OperationCanceledException)
@@ -38,11 +40,11 @@ internal class NotificationsScheduler(
     {
         var currentUtcDateTime = DateTime.UtcNow;
         var currentMoscowDateTime = currentUtcDateTime.AddHours(3);
-        var scheduledAt = 
+        var scheduledAt =
             new DateTime(currentUtcDateTime.Year, currentUtcDateTime.Month, currentUtcDateTime.Day, currentUtcDateTime.Hour, 0, 0, 0);
         var weekdayMask = currentMoscowDateTime.DayOfWeek.WeekdayMask();
         var reminderHour = (short)currentMoscowDateTime.Hour;
-        var unscheduledTracks = 
+        var unscheduledTracks =
             (await notificationsSchedulerRepository.GetUnscheduledTrackNotifications(scheduledAt, weekdayMask, reminderHour)).ToArray();
 
         if (unscheduledTracks.Length == 0)
@@ -51,9 +53,12 @@ internal class NotificationsScheduler(
         }
 
         await notificationsSchedulerRepository.ScheduleTrackNotifications(
-            scheduledAt, 
+            scheduledAt,
             unscheduledTracks.Select(track => track.Id).ToArray(),
             unscheduledTracks.Select(track => track.UserId).ToArray());
-        logger.LogInformation("Было запланировано {NotificationsCount} уведомлений на отправку.", unscheduledTracks.Length);
+
+        logger.LogInformation(
+            "Было запланировано {NotificationsCount} уведомлений на отправку.",
+            unscheduledTracks.Length);
     }
 }

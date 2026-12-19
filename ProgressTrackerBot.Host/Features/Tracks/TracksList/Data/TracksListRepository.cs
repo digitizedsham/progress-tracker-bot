@@ -1,10 +1,10 @@
 using Dapper;
-using ProgressTrackerBot.Host.Common.DbConnectionFactory;
+using Npgsql;
 using ProgressTrackerBot.Host.Entities.Tracks;
 
 namespace ProgressTrackerBot.Host.Features.Tracks.TracksList.Data;
 
-internal class TracksListRepository(IDbConnectionFactory dbConnectionFactory) : ITracksListRepository
+internal class TracksListRepository(NpgsqlDataSource dataSource) : ITracksListRepository
 {
     public async Task<int> GetTracksCount(long userId)
     {
@@ -14,14 +14,14 @@ internal class TracksListRepository(IDbConnectionFactory dbConnectionFactory) : 
                            WHERE user_id = @UserId;
                            """;
 
-        await using var connection = dbConnectionFactory.Create();
+        await using var connection = await dataSource.OpenConnectionAsync();
 
         return await connection.QuerySingleAsync<int>(
             sql,
             new { UserId = userId }
         );
     }
-    
+
     public async Task<IEnumerable<Track>> GetTracksListByOffset(
         long userId,
         int offset,
@@ -42,7 +42,7 @@ internal class TracksListRepository(IDbConnectionFactory dbConnectionFactory) : 
                            OFFSET @Offset;
                            ";
 
-        await using var connection = dbConnectionFactory.Create();
+        await using var connection = await dataSource.OpenConnectionAsync();
 
         return await connection.QueryAsync<Track>(
             sql,

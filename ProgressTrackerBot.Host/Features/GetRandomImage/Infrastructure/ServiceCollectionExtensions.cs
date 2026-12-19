@@ -5,7 +5,7 @@ namespace ProgressTrackerBot.Host.Features.GetRandomImage.Infrastructure;
 
 internal static class ServiceCollectionExtensions
 {
-    public static void AddGetRandomImage(this IServiceCollection services, IConfiguration configuration)
+    public static void AddGetRandomImageFeature(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddScoped<IMessageCommandHandler, GetRandomImageCommandHandler>();
     }

@@ -3,7 +3,7 @@ using Svg.Skia;
 
 namespace ProgressTrackerBot.Host.Common.SvgToPngConverter;
 
-public class SvgToPngConverter : ISvgToPngConverter
+internal class SvgToPngConverter : ISvgToPngConverter
 {
     public byte[] Convert(string svg)
     {

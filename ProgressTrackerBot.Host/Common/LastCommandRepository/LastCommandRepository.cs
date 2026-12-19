@@ -1,11 +1,11 @@
 using Dapper;
-using ProgressTrackerBot.Host.Common.DbConnectionFactory;
+using Npgsql;
 using ProgressTrackerBot.Host.Common.LastCommandRepository.Models;
 using ProgressTrackerBot.Host.Entities.LastCommands;
 
 namespace ProgressTrackerBot.Host.Common.LastCommandRepository;
 
-internal class LastCommandRepository(IDbConnectionFactory dbConnectionFactory) : ILastCommandRepository
+internal class LastCommandRepository(NpgsqlDataSource dataSource) : ILastCommandRepository
 {
     public async Task AddOrUpdate(AddLastCommandModel model)
     {
@@ -26,8 +26,8 @@ internal class LastCommandRepository(IDbConnectionFactory dbConnectionFactory) :
                                arguments = EXCLUDED.arguments,
                                updated_at = NOW();
                            ";
-        
-        await using var connection = dbConnectionFactory.Create();
+
+        await using var connection = await dataSource.OpenConnectionAsync();
 
         await connection.ExecuteAsync(sql, model);
     }
@@ -43,7 +43,7 @@ internal class LastCommandRepository(IDbConnectionFactory dbConnectionFactory) :
                            WHERE user_id = @UserId;
                            ";
 
-        await using var connection = dbConnectionFactory.Create();
+        await using var connection = await dataSource.OpenConnectionAsync();
 
         return await connection.QuerySingleOrDefaultAsync<LastCommand>(
             sql,

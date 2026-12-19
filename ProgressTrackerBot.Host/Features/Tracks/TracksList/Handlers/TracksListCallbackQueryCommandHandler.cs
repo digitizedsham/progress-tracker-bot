@@ -10,7 +10,7 @@ using Telegram.Bot.Types.ReplyMarkups;
 
 namespace ProgressTrackerBot.Host.Features.Tracks.TracksList.Handlers;
 
-internal class TracksListCallbackQueryCommandHandler(    
+internal class TracksListCallbackQueryCommandHandler(
     ITelegramBotClient bot,
     ITracksListRepository tracksListRepository) : ICallbackQueryCommandHandler
 {
@@ -19,7 +19,7 @@ internal class TracksListCallbackQueryCommandHandler(
     public async Task Handle(CallbackQuery callbackQuery, CancellationToken cancellationToken)
     {
         var tracksCount = await tracksListRepository.GetTracksCount(callbackQuery.Message!.Chat.Id);
-        
+
         if (tracksCount == 0)
         {
             await bot.EditMessageText(
@@ -27,26 +27,26 @@ internal class TracksListCallbackQueryCommandHandler(
                 messageId: callbackQuery.Message.MessageId,
                 text: GetNoTracksMessageText(),
                 parseMode: ParseMode.Html,
-                replyMarkup: GetNoTracksKeyboard(), 
+                replyMarkup: GetNoTracksKeyboard(),
                 cancellationToken: cancellationToken);
-            
+
             return;
         }
-        
+
         var arguments = callbackQuery.Data!.Split(" ").Skip(1).ToArray();
         var offset = int.Parse(arguments[0]);
-        
+
         var tracks = (await tracksListRepository.GetTracksListByOffset(callbackQuery.Message.Chat.Id, offset)).ToArray();
-        
+
         await bot.EditMessageText(
             chatId: callbackQuery.Message!.Chat.Id,
             messageId: callbackQuery.Message.MessageId,
             text: GetMessageText(tracksCount, offset, tracks),
             parseMode: ParseMode.Html,
-            replyMarkup: GetKeyboard(tracksCount, offset, tracks), 
+            replyMarkup: GetKeyboard(tracksCount, offset, tracks),
             cancellationToken: cancellationToken);
     }
-    
+
     private static string GetNoTracksMessageText()
     {
         return "У вас пока нет ни одной цели";
@@ -67,12 +67,12 @@ internal class TracksListCallbackQueryCommandHandler(
             ]
         ]);
     }
-    
+
     private static string GetMessageText(int tracksCount, int offset, ICollection<Track> tracks)
     {
         var stringBuilder = new StringBuilder();
         stringBuilder.AppendLine($"<b>{CommandTitleConstants.TracksListCommandTitle}</b>\n");
-        stringBuilder.AppendLine($"Всего целей: {tracksCount}");
+        stringBuilder.AppendLine($"Всего целей: {tracksCount}\n");
         stringBuilder.AppendLine("Нажмите кнопку, соответствующую номеру цели, чтобы посмотреть статистику, отредактировать или удалить.\n");
         for (var i = 0; i < tracks.Count; i++)
         {
@@ -101,9 +101,9 @@ internal class TracksListCallbackQueryCommandHandler(
                 buttonRow = new List<InlineKeyboardButton>();
             }
         }
-        
+
         buttons.Add(buttonRow);
-        
+
         buttons.Add(GetArrowButtons(tracksCount, offset));
 
         buttons.Add([
@@ -139,7 +139,7 @@ internal class TracksListCallbackQueryCommandHandler(
                 text: buttonText,
                 callbackData: $"{CommandNameConstants.TracksListCommandName} {offset + numberOfTracksToShow}"));
         }
-        
+
         return result;
     }
 }

@@ -18,7 +18,7 @@ public class ThreeMonthsSvgGeneratorTests(ITestOutputHelper testOutputHelper)
         var processingDayDate = DateOnly.FromDateTime(new DateTime(year, month, 15));
         var monthAgo = processingDayDate.AddMonths(-1);
         var monthForward = processingDayDate.AddMonths(1);
-        
+
         var previousMonth = new TrackMonth
         {
             Month = (short)monthAgo.Month,
@@ -38,12 +38,12 @@ public class ThreeMonthsSvgGeneratorTests(ITestOutputHelper testOutputHelper)
             Month = (short)monthForward.Month,
             Year = (short)monthForward.Year,
         };
-    
+
         var result = threeMonthsSvgGenerator.Generate(trackName, processingDayDate, previousMonth, currentMonth, nextMonth);
 
         testOutputHelper.WriteLine(result);
     }
-    
+
     [Fact(Skip = "Для экспериментов с генерацией множества png изображений.")]
     public void GenerateManyImages()
     {
@@ -56,7 +56,7 @@ public class ThreeMonthsSvgGeneratorTests(ITestOutputHelper testOutputHelper)
                 var processingDayDate = DateOnly.FromDateTime(new DateTime(year, month, DateTime.DaysInMonth(year, month)));
                 var monthAgo = processingDayDate.AddMonths(-1);
                 var monthForward = processingDayDate.AddMonths(1);
-                
+
                 var previousMonth = new TrackMonth
                 {
                     Month = (short)monthAgo.Month,
@@ -76,7 +76,7 @@ public class ThreeMonthsSvgGeneratorTests(ITestOutputHelper testOutputHelper)
                     Month = (short)monthForward.Month,
                     Year = (short)monthForward.Year,
                 };
-                
+
                 var result = threeMonthsGenerator.Generate(GenerateTrackName(), processingDayDate, previousMonth, currentMonth, nextMonth);
 
                 var svgToPngConverter = new SvgToPngConverter();
@@ -107,16 +107,16 @@ public class ThreeMonthsSvgGeneratorTests(ITestOutputHelper testOutputHelper)
         }
         return days;
     }
-    
+
     private static string GenerateTrackName()
     {
         const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz" +
                              "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя" +
                              "0123456789";
-        
+
         var random = new Random();
         var wordsCount = random.Next(1, 15);
-        
+
         StringBuilder trackNameBuilder = new StringBuilder();
 
         for (int i = 0; i < wordsCount; i++)

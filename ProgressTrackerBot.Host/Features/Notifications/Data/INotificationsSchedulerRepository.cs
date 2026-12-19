@@ -1,6 +1,6 @@
 using ProgressTrackerBot.Host.Entities.Tracks;
 
-namespace ProgressTrackerBot.Host.Notifications.Data;
+namespace ProgressTrackerBot.Host.Features.Notifications.Data;
 
 internal interface INotificationsSchedulerRepository
 {

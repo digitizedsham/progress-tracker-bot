@@ -21,12 +21,12 @@ internal class MenuCallbackQueryCommandHandler(ITelegramBotClient bot) : ICallba
             replyMarkup: GetMenuKeyboard(),
             cancellationToken: cancellationToken);
     }
-    
+
     private static string GetMessageText()
     {
-        return "Это бот, который помогает отслеживать прогресс по вашим целям, привычкам, рутине или хобби.";
+        return $"<b>{CommandTitleConstants.MenuCommandTitle}</b>\n\n";
     }
-    
+
     private static InlineKeyboardMarkup GetMenuKeyboard()
     {
         return new InlineKeyboardMarkup([

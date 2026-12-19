@@ -1,10 +1,11 @@
 using Dapper;
-using ProgressTrackerBot.Host.Common.DbConnectionFactory;
-using ProgressTrackerBot.Host.Notifications.Data.Models;
+using Npgsql;
+using ProgressTrackerBot.Host.Entities.Tracks;
+using ProgressTrackerBot.Host.Features.Notifications.Data.Models;
 
-namespace ProgressTrackerBot.Host.Notifications.Data;
+namespace ProgressTrackerBot.Host.Features.Notifications.Data;
 
-internal class NotificationsSenderRepository(IDbConnectionFactory dbConnectionFactory) : INotificationsSenderRepository
+internal class NotificationsSenderRepository(NpgsqlDataSource dataSource) : INotificationsSenderRepository
 {
     public async Task<IEnumerable<NotificationToSendModel>> GetNotificationsToSend(short limit = 100)
     {
@@ -42,7 +43,7 @@ internal class NotificationsSenderRepository(IDbConnectionFactory dbConnectionFa
                                n.attempts AS {nameof(NotificationToSendModel.Attempts)};
                            ";
 
-        await using var connection = dbConnectionFactory.Create();
+        await using var connection = await dataSource.OpenConnectionAsync();
 
         return await connection.QueryAsync<NotificationToSendModel>(
             sql,
@@ -50,6 +51,89 @@ internal class NotificationsSenderRepository(IDbConnectionFactory dbConnectionFa
             {
                 Limit = limit
             });
+    }
+
+    public async Task<TrackInfoModel> GetTrackInfo(long trackId, DateOnly date)
+    {
+        const string sql = """
+        SELECT
+            t.id AS TrackId,
+            t.user_id AS UserId,
+            t.name AS Name,
+            t.sound_on AS SoundOn,
+
+            tm.year AS Year,
+            tm.month AS Month,
+            tm.days AS Days
+
+        FROM public.tracks t
+
+        LEFT JOIN public.track_months tm
+            ON tm.track_id = t.id
+            AND (
+                (tm.year = @PreviousYear AND tm.month = @PreviousMonth)
+                OR
+                (tm.year = @CurrentYear AND tm.month = @CurrentMonth)
+                OR
+                (tm.year = @NextYear AND tm.month = @NextMonth)
+            )
+
+        WHERE t.id = @TrackId;
+        """;
+
+        var previousMonth = date.AddMonths(-1);
+        var nextMonth = date.AddMonths(1);
+
+        var parameters = new
+        {
+            TrackId = trackId,
+
+            PreviousYear = (short)previousMonth.Year,
+            PreviousMonth = (short)previousMonth.Month,
+
+            CurrentYear = (short)date.Year,
+            CurrentMonth = (short)date.Month,
+
+            NextYear = (short)nextMonth.Year,
+            NextMonth = (short)nextMonth.Month
+        };
+
+        await using var connection = await dataSource.OpenConnectionAsync();
+
+        var trackMonths = new List<TrackMonth>();
+
+        var tracks = await connection.QueryAsync<
+            TrackInfoModel,
+            TrackMonth,
+            TrackInfoModel>(
+            sql,
+            (track, month) =>
+            {
+                if (month is not null)
+                {
+                    trackMonths.Add(month);
+                }
+
+                return track;
+            },
+            parameters,
+            splitOn: "Year");
+
+        var result = tracks.FirstOrDefault();
+
+        if (result is null)
+        {
+            throw new KeyNotFoundException($"Цель с идентификатором {trackId} не найдена.");
+        }
+
+        result.TrackMonths =
+        [
+            GetOrCreateMonth(trackMonths, trackId, previousMonth),
+            GetOrCreateMonth(trackMonths, trackId, date),
+            GetOrCreateMonth(trackMonths, trackId, nextMonth)
+        ];
+
+        return result;
     }
 
     public async Task MarkNotificationAsSent(long notificationId)
@@ -63,7 +147,7 @@ internal class NotificationsSenderRepository(IDbConnectionFactory dbConnectionFa
                            WHERE id = @NotificationId;
                            """;
 
-        await using var connection = dbConnectionFactory.Create();
+        await using var connection = await dataSource.OpenConnectionAsync();
 
         await connection.ExecuteAsync(sql, new
         {
@@ -81,12 +165,26 @@ internal class NotificationsSenderRepository(IDbConnectionFactory dbConnectionFa
                            WHERE id = @NotificationId;
                            """;
 
-        await using var connection = dbConnectionFactory.Create();
+        await using var connection = await dataSource.OpenConnectionAsync();
 
         await connection.ExecuteAsync(sql, new
         {
             NotificationId = notificationId,
             ErrorMessage = errorMessage
         });
+    }
+
+    private static TrackMonth GetOrCreateMonth(
+    List<TrackMonth> months,
+    long trackId,
+    DateOnly date)
+    {
+        return months.FirstOrDefault(x => x.Year == date.Year && x.Month == date.Month)
+            ?? new TrackMonth
+            {
+                TrackId = trackId,
+                Year = (short)date.Year,
+                Month = (short)date.Month
+            };
     }
 }

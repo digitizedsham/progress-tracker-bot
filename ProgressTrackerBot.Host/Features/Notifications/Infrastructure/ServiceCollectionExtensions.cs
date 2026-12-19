@@ -1,10 +1,11 @@
-using ProgressTrackerBot.Host.Notifications.Data;
+using ProgressTrackerBot.Host.Features.Notifications.BackgroundWorkers;
+using ProgressTrackerBot.Host.Features.Notifications.Data;
 
-namespace ProgressTrackerBot.Host.Notifications.Infrastructure;
+namespace ProgressTrackerBot.Host.Features.Notifications.Infrastructure;
 
 internal static class ServiceCollectionExtensions
 {
-    public static void AddNotifications(this IServiceCollection services, IConfiguration configuration)
+    public static void AddNotificationsFeature(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddSingleton<INotificationsSchedulerRepository, NotificationsSchedulerRepository>();
         services.AddSingleton<INotificationsCleanerRepository, NotificationsCleanerRepository>();

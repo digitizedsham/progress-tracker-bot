@@ -1,7 +1,7 @@
 using System.Diagnostics;
-using ProgressTrackerBot.Host.Notifications.Data;
+using ProgressTrackerBot.Host.Features.Notifications.Data;
 
-namespace ProgressTrackerBot.Host.Notifications;
+namespace ProgressTrackerBot.Host.Features.Notifications.BackgroundWorkers;
 
 internal class NotificationsCleaner(
     INotificationsCleanerRepository notificationsCleanerRepository,
@@ -14,11 +14,13 @@ internal class NotificationsCleaner(
             try
             {
                 var stopwatch = Stopwatch.StartNew();
-                
+
                 var removedNotificationsCount = await CleanOutdatedNotifications();
-                
+
                 stopwatch.Stop();
-                logger.LogInformation("Удаление устаревших уведомлений отработало за {ElapsedMilliseconds} миллисекунд. Было удалено {RemovedNotificationsCount} записей.",
+
+                logger.LogInformation(
+                    "Удаление устаревших уведомлений отработало за {ElapsedMilliseconds} миллисекунд. Было удалено {RemovedNotificationsCount} записей.",
                     stopwatch.ElapsedMilliseconds,
                     removedNotificationsCount);
             }
@@ -30,7 +32,7 @@ internal class NotificationsCleaner(
                 logger.LogError(ex, "Во время очистки устаревших уведомлений произошло исключение.");
             }
 
-            await Task.Delay(TimeSpan.FromMinutes(15), stoppingToken); 
+            await Task.Delay(TimeSpan.FromMinutes(15), stoppingToken);
         }
     }
 

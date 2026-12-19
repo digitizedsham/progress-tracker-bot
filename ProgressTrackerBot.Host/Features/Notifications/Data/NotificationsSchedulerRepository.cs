@@ -1,10 +1,10 @@
 using Dapper;
-using ProgressTrackerBot.Host.Common.DbConnectionFactory;
+using Npgsql;
 using ProgressTrackerBot.Host.Entities.Tracks;
 
-namespace ProgressTrackerBot.Host.Notifications.Data;
+namespace ProgressTrackerBot.Host.Features.Notifications.Data;
 
-internal class NotificationsSchedulerRepository(IDbConnectionFactory dbConnectionFactory) : INotificationsSchedulerRepository
+internal class NotificationsSchedulerRepository(NpgsqlDataSource dataSource) : INotificationsSchedulerRepository
 {
 
     public async Task<IEnumerable<Track>> GetUnscheduledTrackNotifications(DateTime scheduledAt, short weekdayMask, short reminderHour, short limit = 100)
@@ -32,7 +32,7 @@ internal class NotificationsSchedulerRepository(IDbConnectionFactory dbConnectio
                            LIMIT @Limit;
                            ";
 
-        await using var connection = dbConnectionFactory.Create();
+        await using var connection = await dataSource.OpenConnectionAsync();
 
         return await connection.QueryAsync<Track>(
             sql,
@@ -66,7 +66,7 @@ internal class NotificationsSchedulerRepository(IDbConnectionFactory dbConnectio
                            DO NOTHING;
                            ";
 
-        await using var connection = dbConnectionFactory.Create();
+        await using var connection = await dataSource.OpenConnectionAsync();
 
         await connection.ExecuteAsync(
             sql,
